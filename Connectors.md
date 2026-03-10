@@ -1,4 +1,4 @@
-# Connectors
+
 
 Connectors are messaging platform integrations. They are configured under the `connectors` key in `~/.milady/milady.json` (the legacy `channels` key is still accepted but deprecated).
 
