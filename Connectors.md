@@ -1,10 +1,6 @@
+# Connectors
 
-
-Connectors are messaging platform integrations. They are configured under the `connectors` key in `~/.milady/milady.json` (the legacy `channels` key is still accepted but deprecated).
-
-Each connector entry is keyed by a connector ID (e.g. "telegram", "discord") and accepts a `ConnectorConfig` object. Common fields are documented below.
-
----
+Connectors are messaging platform integrations. They are configured under the `connectors` key in `~/.milady/milady.json` (the legacy `channels` key is still accepted but deprecated). Each connector entry is keyed by a connector ID (e.g. `"telegram"`, `"discord"`) and accepts a `ConnectorConfig` object. Common fields are documented below.
 
 ## Telegram
 
@@ -23,8 +19,6 @@ Requires `@elizaos/plugin-telegram` (included by default).
 
 You can also set `TELEGRAM_BOT_TOKEN` in `~/.milady/.env`.
 
----
-
 ## Discord
 
 Requires `@elizaos/plugin-discord` (included by default).
@@ -40,8 +34,6 @@ Requires `@elizaos/plugin-discord` (included by default).
 }
 ```
 
----
-
 ## WhatsApp (Baileys)
 
 Uses `@whiskeysockets/baileys`. WhatsApp credentials are flushed on agent stop and re-established on restart via QR code pairing.
@@ -56,8 +48,6 @@ Uses `@whiskeysockets/baileys`. WhatsApp credentials are flushed on agent stop a
 }
 ```
 
----
-
 ## Twitch
 
 ```json
@@ -70,17 +60,13 @@ Uses `@whiskeysockets/baileys`. WhatsApp credentials are flushed on agent stop a
 }
 ```
 
----
-
 ## Common connector fields
 
 | Field | Description |
 |---|---|
-| `enabled` | Set false to disable without removing config |
-| `dmPolicy` | DM access: "open" (all), "pairing" (paired users), "closed" (no DMs) |
+| `enabled` | Set `false` to disable without removing config |
+| `dmPolicy` | DM access: `"open"` (all), `"pairing"` (paired users), `"closed"` (no DMs) |
 | `configWrites` | Allow connector to write config on events |
-
----
 
 ## Message queue and debounce
 
@@ -103,11 +89,8 @@ The `messages.queue` config controls how rapid inbound messages are handled:
 }
 ```
 
-Queue modes (`QueueMode`): steer, followup, collect, steer-backlog, steer+backlog, queue, interrupt.
-
-Drop policies (`QueueDropPolicy`): old, new, summarize.
-
----
+Queue modes (`QueueMode`): `steer`, `followup`, `collect`, `steer-backlog`, `steer+backlog`, `queue`, `interrupt`.
+Drop policies (`QueueDropPolicy`): `old`, `new`, `summarize`.
 
 ## Inbound debounce
 
@@ -126,8 +109,6 @@ Debounce rapid inbound messages per sender:
 }
 ```
 
----
-
 ## Acknowledge reactions
 
 ```json
@@ -140,9 +121,7 @@ Debounce rapid inbound messages per sender:
 }
 ```
 
-Valid `ackReactionScope` values: "group-mentions" (default), "group-all", "direct", "all".
-
----
+Valid `ackReactionScope` values: `"group-mentions"` (default), `"group-all"`, `"direct"`, `"all"`.
 
 ## Response prefix
 
@@ -158,11 +137,9 @@ Prefix auto-added to all outbound replies. Supports template variables:
 
 Supported variables: `{model}`, `{modelFull}`, `{provider}`, `{thinkingLevel}`/`{think}`, `{identity.name}`/`{identityName}`.
 
----
-
 ## Text-to-speech
 
-TTS for outbound replies. Providers: elevenlabs, openai, edge.
+TTS for outbound replies. Providers: `elevenlabs`, `openai`, `edge`.
 
 ```json
 {
@@ -180,9 +157,15 @@ TTS for outbound replies. Providers: elevenlabs, openai, edge.
 }
 ```
 
-Auto-TTS modes (`TtsAutoMode`): off, always, inbound, tagged.
+Auto-TTS modes (`TtsAutoMode`): `off`, `always`, `inbound`, `tagged`.
 
-Edge TTS (no API key required):
+### Edge TTS
+
+Edge TTS requires no API key, but calls Microsoft's cloud by default. To disable it entirely, set:
+
+```
+MILADY_DISABLE_EDGE_TTS=1
+```
 
 ```json
 {
@@ -198,8 +181,6 @@ Edge TTS (no API key required):
 }
 ```
 
----
-
 ## Agent bindings
 
 Route messages from a specific channel/peer to a specific agent:
@@ -211,14 +192,15 @@ Route messages from a specific channel/peer to a specific agent:
       "agentId": "my-agent",
       "match": {
         "channel": "telegram",
-        "peer": { "kind": "group", "id": "-1001234567890" }
+        "peer": {
+          "kind": "group",
+          "id": "-1001234567890"
+        }
       }
     }
   ]
 }
 ```
-
----
 
 ## Broadcast
 
@@ -233,4 +215,4 @@ Route a peer's messages to multiple agents simultaneously:
 }
 ```
 
-Strategies: "parallel" (default) or "sequential".
+Strategies: `"parallel"` (default) or `"sequential"`.
