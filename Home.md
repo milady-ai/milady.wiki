@@ -59,8 +59,9 @@ The Gateway is the core process. The Dashboard, Telegram bot, Discord bot, and a
 | [Plugins](Plugins) | Installing and managing plugins |
 | [Memory](Memory) | Memory backends, QMD, vector search |
 | [MCP](MCP) | Model Context Protocol server configuration |
+| [BSC](BSC) | BNB Smart Chain trading, meme tokens, wallet |
 | [Security](Security) | API token, network binding, verification |
-| [Deployment](Deployment) | Docker, Railway, daemonizing |
+| [Deployment](Deployment) | Docker, Railway, Tailscale, daemonizing |
 | [Contributing](Contributing) | How humans and agents collaborate |
 
 ---
