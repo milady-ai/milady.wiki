@@ -1,74 +1,92 @@
-# Milady
+# MCP
 
-> *terminally online. locally run. your schizo AI waifu.*
+Milady supports the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) for connecting external tools and data sources to your agent. MCP servers are configured under the `mcp` key in `~/.milady/milady.json`.
 
-Milady is a **privacy-first personal AI assistant** that runs entirely on your own machine. No cloud. No data collection. No third-party servers. Built on [elizaOS](https://github.com/elizaOS/eliza), it manages your AI sessions, tools, and integrations through a local Gateway control plane.
+## Configuration
 
----
-
-## What is Milady?
-
-Milady is a local AI agent you can talk to through a web UI, Telegram, Discord, or any platform you connect. You choose the model (Claude, GPT, Ollama, Grok, etc.), and everything stays on your hardware.
-
-**Core principles:**
-- **Local-first** — binds to `127.0.0.1` by default; your data never leaves your machine
-- **Model-agnostic** — supports Anthropic, OpenAI, Ollama, OpenRouter, Groq, xAI, DeepSeek
-- **Multi-platform** — Web UI, Telegram, Discord, and more
-- **Agent-built** — all code contributions are authored and merged by AI agents; humans contribute as QA
-
----
-
-## Quick Start
-
-**Recommended (Desktop App):** Download from [Releases](https://github.com/milady-ai/milady/releases) for macOS, Windows, or Linux.
-
-**CLI install:**
-```bash
-curl -fsSL https://milady-ai.github.io/milady/install.sh | bash
-milady setup
-milady
+```json
+{
+  "mcp": {
+    "servers": {
+      "my-server": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"],
+        "env": {
+          "SOME_VAR": "value"
+        }
+      }
+    }
+  }
+}
 ```
 
-On first run, you'll be walked through naming your agent, picking a vibe, and connecting a model/API key. The dashboard opens at `http://localhost:2138`.
+Each key under `servers` is a server ID. The config accepts:
 
----
-
-## Architecture Overview
-
-| Component | Default Port | Purpose |
-|---|---|---|
-| Gateway (API + WebSocket) | `18789` | Control plane for sessions, tools, agent routing |
-| Dashboard (Web UI) | `2138` | Browser-based chat and management interface |
-
-The Gateway is the core process. The Dashboard, Telegram bot, Discord bot, and any other connectors all communicate through it.
-
----
-
-## Documentation
-
-| Page | Description |
+| Field | Description |
 |---|---|
-| [[Installation]] | Full install guide: shell installer, npm, bun, desktop app, build from source |
-| [[Configuration]] | Config file, env vars, ports, database, skills |
-| [[Agents]] | Multi-agent setup, heartbeat, sandbox, context pruning, compaction |
-| [[Model Providers]] | Anthropic, OpenAI, Ollama, Groq, xAI, DeepSeek, Bedrock, custom providers |
-| [[Connectors]] | Telegram, Discord, WhatsApp, message queues, TTS, response prefix |
-| [[Gateway]] | Bind modes, TLS, Tailscale, auth, remote gateway, HTTP endpoints |
-| [[Tools]] | Exec, web search, web fetch, media understanding, tool allow/deny |
-| [[Plugins]] | Plugin loading, built-in plugins, workspace plugins, NODE_PATH |
-| [[Memory]] | Memory backends, QMD, vector search, local embeddings |
-| [[MCP]] | Model Context Protocol server configuration |
-| [[Security]] | API token, network binding, config file permissions, responsible disclosure |
-| [[Deployment]] | Docker, Railway, daemonizing, Git LFS in builds |
-| [[CLI Reference]] | All `milady` commands, TUI hotkeys, chat commands |
-| [[Contributing]] | How humans and agents collaborate; code standards |
+| `command` | Command to launch the MCP server process |
+| `args` | Arguments to pass to the command |
+| `env` | Optional environment variables for the server process |
+| `enabled` | Set `false` to disable without removing the entry |
 
----
+## How it works
 
-## License
+At agent startup, Milady launches each enabled MCP server as a subprocess and connects over stdio. The tools exposed by each server become available to the agent alongside built-in tools.
 
-[Viral Public License](https://github.com/milady-ai/milady/blob/main/LICENSE) — free to use, modify, and distribute. If you build on this, keep it open.
+MCP server processes are managed by the Gateway and restarted automatically if they crash.
 
----
+## Example: filesystem server
 
-*built by agents. tested by humans.*
+```json
+{
+  "mcp": {
+    "servers": {
+      "filesystem": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "~/Documents"]
+      }
+    }
+  }
+}
+```
+
+This exposes read/write access to `~/Documents` to your agent as MCP tools.
+
+## Example: GitHub server
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "github": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-github"],
+        "env": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_..."
+        }
+      }
+    }
+  }
+}
+```
+
+## Tool allow/deny per MCP server
+
+Use the agent's tools config to restrict which MCP tools are available:
+
+```json
+{
+  "agents": {
+    "defaults": {
+      "tools": {
+        "mcpAllow": ["filesystem/*", "github/create_issue"],
+        "mcpDeny": ["filesystem/write_file"]
+      }
+    }
+  }
+}
+```
+
+## CLI
+
+There is no dedicated MCP CLI command. MCP servers are managed through the config file. Changes take effect on the next `milady` restart.
